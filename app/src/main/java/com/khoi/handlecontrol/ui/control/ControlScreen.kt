@@ -177,7 +177,7 @@ fun ControlScreen(modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Xòe bàn tay rồi vuốt dứt khoát, đủ dài lên / xuống / trái / phải để Swipe (nắm tay di chuyển sẽ không tính). Để cả bàn tay nằm trong khung hình. Nắm 4 ngón, giơ ngón cái lên (Like) để chạm 2 lần, chỉ thẳng ngón cái sang trái giữ ~1 giây để Quay lại (Back). Nắm tay giữ ~0.8 giây để Play / Pause. Giữ yên ~0.5 giây để kích hoạt Point Up / Point Down / Like. Xòe tay không làm gì (chỉ dùng để vuốt). Mỗi hành động cách nhau ít nhất 1 giây.",
+                "Mọi cử chỉ đều giữ yên ~0.5 giây, để cả bàn tay nằm trong khung hình. Giơ ngón trỏ + ngón giữa lên = video tiếp, chỉ xuống = video trước. Chỉ ngón trỏ sang trái / phải và giơ ngón cái lên (hình chữ L) = lướt sang trái / phải. Chỉ 1 ngón trỏ lên / xuống = âm lượng. Nắm 4 ngón, giơ ngón cái lên (Like) để chạm 2 lần, chỉ thẳng ngón cái sang trái giữ ~1 giây để Quay lại (Back). Nắm tay giữ ~0.8 giây để Play / Pause. Xòe tay không làm gì. Mỗi hành động cách nhau ít nhất 1 giây.",
                 fontSize = 12.sp,
                 color = Color.DarkGray
             )

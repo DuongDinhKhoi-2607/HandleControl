@@ -216,3 +216,27 @@ Sau khi test trên máy thật (`451c65cf0223`), vuốt dọc hơi ít nhạy v�
 | Thời gian theo dõi trước vuốt | 250 ms | **200 ms** (`swipeMinTrackingMs`) | **200 ms** (`swipeMinTrackingMs`) |
 
 File đã sửa: `core/gesture/Gesture.kt`, `core/gesture/GestureEngine.kt`, `GestureEngineTest.kt`.
+
+---
+
+## 14. Cập nhật 2026-12-02: bỏ vuốt bằng chuyển động, dùng cử chỉ giữ yên để lướt
+
+Vuốt bằng chuyển động tay khó nhận ổn định, nên đổi 4 hướng lướt sang **cử chỉ giữ yên** (giữ ~0.5 s, bắn 1 lần, phải thả ra mới bắn lại, cooldown 1.5 s như các cử chỉ giữ yên khác):
+
+| Cử chỉ tay | Gesture | Action |
+|---|---|---|
+| Giơ **ngón trỏ + ngón giữa** chỉ lên | `TWO_UP` | `NEXT` (video tiếp) |
+| Ngón trỏ + ngón giữa chỉ **xuống** | `TWO_DOWN` | `PREVIOUS` (video trước) |
+| Ngón trỏ chỉ sang **trái** + ngón cái chỉ lên (hình chữ L) | `POINT_LEFT` | `SWIPE_LEFT` |
+| Ngón trỏ chỉ sang **phải** + ngón cái chỉ lên | `POINT_RIGHT` | `SWIPE_RIGHT` |
+
+Cách nhận diện (`StaticGestureClassifier.classify()`):
+- **2 ngón:** trỏ + giữa duỗi, áp út + út gập. Hướng trung bình của 2 ngón phải gần thẳng đứng (trong ~35°, `POINT_VERTICAL_RATIO`). 2 ngón nằm ngang không tính. Ngón cái không xét.
+- **Chữ L:** chỉ ngón trỏ duỗi, 3 ngón còn lại gập, ngón trỏ gần nằm ngang (trong ~35°, `POINT_HORIZONTAL_RATIO`), đầu ngón cái cách khớp gốc ngón trỏ ≥ 0.5 palm (`L_THUMB_OUT_DISTANCE`) và chỉ lên trong ~45° (`L_THUMB_AXIS_RATIO`). Ngón trỏ ngang mà ngón cái gập / chỉ xuống thì không tính. Khung hình đã lật như gương nên "trái" là trái của người dùng.
+- Không đụng các cử chỉ cũ: 1 ngón trỏ lên/xuống vẫn là âm lượng (ngón giữa phải gập), Like / Back / nắm tay giữ nguyên.
+
+**Vuốt bằng chuyển động bị tắt mặc định:** `GestureConfig.enabledGestures` giờ chỉ gồm các cử chỉ giữ yên, và `SWIPE_*` bị bỏ khỏi `DEFAULT_MAPPING`. Code vuốt vẫn giữ lại; muốn bật lại thì thêm `SWIPE_*` vào `enabledGestures` và mapping.
+
+Unit test: thêm 6 test (nhận diện 2 ngón lên/xuống/ngang, 2 ngón lên rồi xuống bắn mỗi cái 1 lần, 2 ngón giữ ngắn không bắn, nhận diện chữ L trái/phải/ngón cái xuống/L dựng đứng, L trái rồi phải, vuốt tắt mặc định). Test vuốt cũ chạy với config bật tất cả cử chỉ. Kết quả: **65/65 pass**, `assembleDebug` OK.
+
+Nếu tune trên máy thật: chữ L khó nhận → giảm `L_THUMB_OUT_DISTANCE` về 0.4 hoặc `POINT_HORIZONTAL_RATIO` về 1.2; 2 ngón hay bị nhận thành Point Up (ngón giữa chưa duỗi hẳn) → giơ thẳng cả 2 ngón.

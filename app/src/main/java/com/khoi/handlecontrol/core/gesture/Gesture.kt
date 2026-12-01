@@ -18,6 +18,14 @@ enum class Gesture(val label: String, val kind: GestureKind) {
     THUMB_UP("Like (ngón cái)", GestureKind.STATIC),
     /** Four fingers curled, thumb pointing to the user's left. */
     THUMB_LEFT("Ngón cái sang trái", GestureKind.STATIC),
+    /** Index + middle finger extended together, pointing up (ring / pinky curled). */
+    TWO_UP("2 ngón lên", GestureKind.STATIC),
+    /** Index + middle finger extended together, pointing down. */
+    TWO_DOWN("2 ngón xuống", GestureKind.STATIC),
+    /** Index finger pointing to the user's left, thumb up ("L" / finger-gun), other fingers curled. */
+    POINT_LEFT("Ngón trỏ trái + ngón cái lên", GestureKind.STATIC),
+    /** Index finger pointing to the user's right, thumb up, other fingers curled. */
+    POINT_RIGHT("Ngón trỏ phải + ngón cái lên", GestureKind.STATIC),
     SWIPE_UP("Vuốt lên", GestureKind.SWIPE),
     SWIPE_DOWN("Vuốt xuống", GestureKind.SWIPE),
     SWIPE_LEFT("Vuốt trái", GestureKind.SWIPE),
@@ -132,7 +140,12 @@ data class GestureConfig(
 
     /** Smoothing for the palm-size estimate. */
     val palmSizeSmoothing: Float = 0.3f,
-    val enabledGestures: Set<Gesture> = Gesture.entries.toSet()
+    /**
+     * Motion swipes are off by default: moving the hand was hard to recognise reliably, so feed
+     * navigation uses held poses (TWO_UP / TWO_DOWN / POINT_LEFT / POINT_RIGHT). Add the SWIPE_*
+     * gestures here to turn motion swipes back on.
+     */
+    val enabledGestures: Set<Gesture> = Gesture.entries.filter { it.isStatic }.toSet()
 )
 
 /** A gesture that passed the state machine and should be executed. */

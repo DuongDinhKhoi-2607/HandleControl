@@ -12,7 +12,8 @@ class GestureEngineTest {
 
     private val frameMs = 33L
     private var t = 1_000L
-    private val engine = GestureEngine()
+    // Motion swipes are opt-in now; enable everything so the swipe tests below still cover them.
+    private val engine = GestureEngine(GestureConfig(enabledGestures = Gesture.entries.toSet()))
     private val fired = mutableListOf<Gesture>()
 
     private fun feed(landmarks: List<LandmarkPoint>, confidence: Float = 0.95f) {
@@ -21,9 +22,9 @@ class GestureEngineTest {
         t += frameMs
     }
 
-    private fun hold(pose: Pose, ms: Long, rotationDeg: Float = 0f, cx: Float = 0.5f) {
+    private fun hold(pose: Pose, ms: Long, rotationDeg: Float = 0f, cx: Float = 0.5f, mirror: Boolean = false) {
         val end = t + ms
-        while (t < end) feed(SyntheticHand.build(pose, cx = cx, rotationDeg = rotationDeg))
+        while (t < end) feed(SyntheticHand.build(pose, cx = cx, rotationDeg = rotationDeg, mirror = mirror))
     }
 
     private fun noHand(ms: Long) {
@@ -70,7 +71,71 @@ class GestureEngineTest {
 
     @Test
     fun classifier_ignores_sideways_point() {
+        // Index sideways with the thumb tucked is not the "L" pose.
         assertNull(StaticGestureClassifier.classify(SyntheticHand.build(Pose.POINT, rotationDeg = 90f), 1f))
+    }
+
+    // --- Two fingers (next / previous video) -----------------------------------
+
+    @Test
+    fun classifier_recognises_two_fingers_up_and_down() {
+        assertEquals(Gesture.TWO_UP, StaticGestureClassifier.classify(SyntheticHand.build(Pose.TWO), 1f))
+        assertEquals(
+            Gesture.TWO_DOWN,
+            StaticGestureClassifier.classify(SyntheticHand.build(Pose.TWO, rotationDeg = 180f), 1f)
+        )
+        // Two fingers sideways is nothing.
+        assertNull(StaticGestureClassifier.classify(SyntheticHand.build(Pose.TWO, rotationDeg = 90f), 1f))
+    }
+
+    @Test
+    fun two_fingers_up_then_down_fire_once_each() {
+        hold(Pose.TWO, 2_000)
+        noHand(1_200)
+        hold(Pose.TWO, 2_000, rotationDeg = 180f)
+        assertEquals(listOf(Gesture.TWO_UP, Gesture.TWO_DOWN), fired)
+    }
+
+    @Test
+    fun two_fingers_shorter_than_hold_time_does_not_fire() {
+        hold(Pose.TWO, 300)
+        hold(Pose.OPEN_PALM, 1_000)
+        assertEquals(emptyList<Gesture>(), fired)
+    }
+
+    // --- "L" pose: index left / right + thumb up ---------------------------------
+
+    @Test
+    fun classifier_recognises_point_left_and_right_with_thumb_up() {
+        assertEquals(
+            Gesture.POINT_RIGHT,
+            StaticGestureClassifier.classify(SyntheticHand.build(Pose.L_SHAPE, rotationDeg = 90f), 1f)
+        )
+        assertEquals(
+            Gesture.POINT_LEFT,
+            StaticGestureClassifier.classify(SyntheticHand.build(Pose.L_SHAPE, rotationDeg = -90f, mirror = true), 1f)
+        )
+        // Thumb pointing down instead of up does not count.
+        assertNull(StaticGestureClassifier.classify(SyntheticHand.build(Pose.L_SHAPE, rotationDeg = -90f), 1f))
+        // Upright "L" is just Point Up (volume).
+        assertEquals(Gesture.POINT_UP, StaticGestureClassifier.classify(SyntheticHand.build(Pose.L_SHAPE), 1f))
+    }
+
+    @Test
+    fun point_left_then_right_fire_once_each() {
+        hold(Pose.L_SHAPE, 2_000, rotationDeg = -90f, mirror = true)
+        noHand(1_200)
+        hold(Pose.L_SHAPE, 2_000, rotationDeg = 90f)
+        assertEquals(listOf(Gesture.POINT_LEFT, Gesture.POINT_RIGHT), fired)
+    }
+
+    @Test
+    fun motion_swipes_are_off_by_default() {
+        engine.config = GestureConfig()
+        hold(Pose.OPEN_PALM, 300, cx = 0.2f)
+        move(Pose.OPEN_PALM, 0.2f, 0.8f, 300)
+        hold(Pose.OPEN_PALM, 500, cx = 0.8f)
+        assertEquals(emptyList<Gesture>(), fired)
     }
 
     // --- Fist (Play / Pause) -------------------------------------------------

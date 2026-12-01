@@ -42,12 +42,12 @@ class ActionMapper(mapping: Map<Gesture, ControlAction> = DEFAULT_MAPPING) {
 
     companion object {
         val DEFAULT_MAPPING: Map<Gesture, ControlAction> = mapOf(
-            // Vertical feeds (TikTok, Shorts, Reels): hand up = drag up = next video.
-            Gesture.SWIPE_UP to ControlAction.NEXT,
-            Gesture.SWIPE_DOWN to ControlAction.PREVIOUS,
-            // Horizontal swipes drag the screen in the same direction as the hand.
-            Gesture.SWIPE_LEFT to ControlAction.SWIPE_LEFT,
-            Gesture.SWIPE_RIGHT to ControlAction.SWIPE_RIGHT,
+            // Vertical feeds (TikTok, Shorts, Reels): two fingers up = next video, down = previous.
+            Gesture.TWO_UP to ControlAction.NEXT,
+            Gesture.TWO_DOWN to ControlAction.PREVIOUS,
+            // Index pointing left / right with the thumb up drags the screen that way.
+            Gesture.POINT_LEFT to ControlAction.SWIPE_LEFT,
+            Gesture.POINT_RIGHT to ControlAction.SWIPE_RIGHT,
             Gesture.THUMB_UP to ControlAction.DOUBLE_TAP,
             Gesture.THUMB_LEFT to ControlAction.BACK,
             Gesture.FIST to ControlAction.PLAY_PAUSE,

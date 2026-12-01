@@ -11,10 +11,10 @@ class ActionMapperTest {
     @Test
     fun default_mapping_matches_plan() {
         val mapper = ActionMapper()
-        assertEquals(ControlAction.NEXT, mapper.map(Gesture.SWIPE_UP))
-        assertEquals(ControlAction.PREVIOUS, mapper.map(Gesture.SWIPE_DOWN))
-        assertEquals(ControlAction.SWIPE_LEFT, mapper.map(Gesture.SWIPE_LEFT))
-        assertEquals(ControlAction.SWIPE_RIGHT, mapper.map(Gesture.SWIPE_RIGHT))
+        assertEquals(ControlAction.NEXT, mapper.map(Gesture.TWO_UP))
+        assertEquals(ControlAction.PREVIOUS, mapper.map(Gesture.TWO_DOWN))
+        assertEquals(ControlAction.SWIPE_LEFT, mapper.map(Gesture.POINT_LEFT))
+        assertEquals(ControlAction.SWIPE_RIGHT, mapper.map(Gesture.POINT_RIGHT))
         assertEquals(ControlAction.DOUBLE_TAP, mapper.map(Gesture.THUMB_UP))
         assertEquals(ControlAction.BACK, mapper.map(Gesture.THUMB_LEFT))
         assertEquals(ControlAction.PLAY_PAUSE, mapper.map(Gesture.FIST))

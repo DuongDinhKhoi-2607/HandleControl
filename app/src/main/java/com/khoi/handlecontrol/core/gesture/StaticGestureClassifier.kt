@@ -20,6 +20,12 @@ object StaticGestureClassifier {
     private const val CURLED_RATIO = 1.05f
     /** Pointing must be within ~35° of vertical: |dy| >= 1.4 * |dx|. */
     private const val POINT_VERTICAL_RATIO = 1.4f
+    /** Pointing left / right must be within ~35° of horizontal: |dx| >= 1.4 * |dy|. */
+    private const val POINT_HORIZONTAL_RATIO = 1.4f
+    /** "L" pose: thumb tip at least this far (palm units) from the index MCP. */
+    private const val L_THUMB_OUT_DISTANCE = 0.5f
+    /** "L" pose: thumb within ~45° of vertical: |dy| >= 1.0 * |dx|. */
+    private const val L_THUMB_AXIS_RATIO = 1.0f
     /** Thumb tip must be at least this far (palm units) from the index MCP to count as sticking out. */
     private const val THUMB_OUT_DISTANCE = 0.7f
     /** Thumb direction must be within ~40° of the axis: main axis >= 1.2 * other axis. */
@@ -63,6 +69,20 @@ object StaticGestureClassifier {
 
         if (curled.all { it }) return thumbGesture(landmarks, aspect)
 
+        if (extended[0] && extended[1] && curled[2] && curled[3]) {
+            // Index + middle together: direction of the two fingers on average.
+            val index = FINGERS[0]
+            val middle = FINGERS[1]
+            val dx = ((landmarks[index.tip].x + landmarks[middle.tip].x) -
+                (landmarks[index.mcp].x + landmarks[middle.mcp].x)) * aspect / 2f
+            val dy = ((landmarks[index.tip].y + landmarks[middle.tip].y) -
+                (landmarks[index.mcp].y + landmarks[middle.mcp].y)) / 2f
+            if (abs(dy) >= POINT_VERTICAL_RATIO * abs(dx)) {
+                return if (dy < 0f) Gesture.TWO_UP else Gesture.TWO_DOWN
+            }
+            return null
+        }
+
         if (extended[0] && curled[1] && curled[2] && curled[3]) {
             val index = FINGERS[0]
             val dx = (landmarks[index.tip].x - landmarks[index.mcp].x) * aspect
@@ -71,8 +91,23 @@ object StaticGestureClassifier {
                 // Image y grows downward.
                 return if (dy < 0f) Gesture.POINT_UP else Gesture.POINT_DOWN
             }
+            if (abs(dx) >= POINT_HORIZONTAL_RATIO * abs(dy) && isThumbPointingUp(landmarks, aspect)) {
+                // Mirrored frame: the user's left is smaller x.
+                return if (dx < 0f) Gesture.POINT_LEFT else Gesture.POINT_RIGHT
+            }
         }
         return null
+    }
+
+    /** Thumb sticking out of the hand and pointing roughly up (used by the sideways "L" pose). */
+    private fun isThumbPointingUp(landmarks: List<LandmarkPoint>, aspect: Float): Boolean {
+        val palm = palmSize(landmarks, aspect)
+        if (palm <= 0f) return false
+        val tip = landmarks[THUMB_TIP]
+        if (distance(tip, landmarks[INDEX_MCP], aspect) / palm < L_THUMB_OUT_DISTANCE) return false
+        val dx = (tip.x - landmarks[THUMB_MCP].x) * aspect
+        val dy = tip.y - landmarks[THUMB_MCP].y
+        return dy < 0f && abs(dy) >= L_THUMB_AXIS_RATIO * abs(dx)
     }
 
     /**
