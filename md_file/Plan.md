@@ -2,42 +2,47 @@
 
 ## 1. Mục tiêu
 
-Xây dựng ứng dụng Android **Hand Control** bằng **Flutter/Dart + Kotlin**, cho phép người dùng điều khiển điện thoại bằng cử chỉ tay từ xa mà không cần chạm màn hình.
+Xây dựng ứng dụng Android **Hand Control** hoàn toàn bằng **Kotlin + Jetpack Compose (Material Design 3)**, cho phép người dùng điều khiển điện thoại bằng cử chỉ tay từ xa mà không cần chạm màn hình.
 
-Ví dụ:
-- 👋 Swipe Left → Video trước
-- 👋 Swipe Right → Video tiếp theo
-- ✋ Open Palm → Play/Pause
-- ☝️ Point Up → Tăng âm lượng
-- 👇 Point Down → Giảm âm lượng
+Bộ cử chỉ chính (cử chỉ giữ yên ~0.5s–1.0s để giảm nhận nhầm):
+- ✌️ 2 ngón lên (`TWO_UP`) → Video tiếp theo
+- 👇 2 ngón xuống (`TWO_DOWN`) → Video trước
+- 👈 Ngón trỏ trái (`POINT_LEFT`) → Vuốt sang trái
+- 👉 Ngón trỏ phải (`POINT_RIGHT`) → Vuốt sang phải
+- 👍 Like (`THUMB_UP`) → Thả tim / Double Tap
+- ↩️ Ngón cái sang trái (`THUMB_LEFT`) → Quay lại (Back)
+- ✊ Nắm tay (`FIST`) → Play/Pause
+- ☝️ Chỉ lên (`POINT_UP`) → Tăng âm lượng
+- 👇 Chỉ xuống (`POINT_DOWN`) → Giảm âm lượng
 
 Nguyên tắc:
 - Không cần đăng nhập.
-- Không cần backend.
-- Không cần Firebase.
-- Ưu tiên AI xử lý trực tiếp trên thiết bị.
-- Khi tắt Hand Control thì camera/AI/điều khiển từ xa phải dừng.
+- Không cần backend / Firebase.
+- **100% Offline** (tước hoàn toàn quyền `INTERNET` & `ACCESS_NETWORK_STATE` khỏi APK).
+- AI xử lý trực tiếp trên thiết bị (MediaPipe on-device).
+- Khi tắt Hand Control hoặc khóa màn hình thì camera/AI/điều khiển từ xa phải dừng ngay.
 
 ---
 
 ## 2. Công nghệ
 
-### Flutter / Dart
-Dùng cho:
-- UI
-- Settings
-- Gesture Mapping
-- Trạng thái ứng dụng
-- Local configuration
-- MethodChannel bridge
+### Kotlin + Jetpack Compose (Material Design 3) — *đã thay thế Flutter*
+Dùng cho UI & App layer (thuần Android, không cần MethodChannel):
+- Material Design 3 Dark Theme (Slate Navy + Luminous Cyan)
+- Trang chủ (Bật/Tắt, Chế độ Test trực tiếp, Trạng thái quyền, Lọc ứng dụng)
+- Cử chỉ (9 cử chỉ chia 3 nhóm, đổi mapping, bật/tắt từng cử chỉ)
+- Cài đặt (Độ nhạy 3 mức, Tiết kiệm pin / Tự tắt, Quyền & Hướng dẫn OEM, Khôi phục mặc định)
+- Hướng dẫn & Hiệu chuẩn + Popup Công bố quyền Trợ năng (Prominent Disclosure)
+- Local configuration (`SharedPreferences` qua `ControlSettings`)
 
-### Kotlin
+### Kotlin Android Core
 Dùng cho Android System:
-- CameraX
-- MediaPipe
-- Gesture Engine
-- Foreground Service
-- AccessibilityService
+- CameraX (`ImageAnalysis` 640×480, không lưu hình)
+- MediaPipe (`HandLandmarker` on-device)
+- Gesture Engine (State machine + 9 cử chỉ giữ yên + vuốt thử nghiệm)
+- AppGate (Chỉ hoạt động trong app đã chọn, Chế độ Test, Tự ngắt khi tắt màn hình)
+- Foreground Service (adaptive FPS + Auto-Stop)
+- AccessibilityService (`dispatchGesture` / `GLOBAL_ACTION_BACK`, không đọc nội dung màn hình)
 - AudioManager
 - Android permissions
 
@@ -53,73 +58,73 @@ Không gửi hình ảnh camera lên server nếu không cần thiết.
 ## 3. Kiến trúc
 
 ```text
-                    Flutter / Dart
-                         │
-                         │ MethodChannel
-                         ▼
-                  Kotlin Android Core
-                         │
-          ┌──────────────┼──────────────┐
-          ▼              ▼              ▼
-       CameraX       MediaPipe      Gesture Engine
-          │              │              │
-          └──────────────┼──────────────┘
-                         ▼
-                    Action Mapper
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-    AccessibilityService       AudioManager
-              │                     │
-              └──────────┬──────────┘
-                         ▼
-                    Android System
-                         │
-          ┌──────────────┼──────────────┐
-          ▼              ▼              ▼
-       TikTok         YouTube       Facebook
+               Jetpack Compose (Material 3 UI)
+                          │
+                          │ StateFlow / Direct Kotlin API
+                          ▼
+                   Kotlin Android Core
+                          │
+          ┌───────────────┼───────────────┐
+          ▼               ▼               ▼
+       CameraX        MediaPipe     Gesture Engine
+          │               │               │
+          └───────────────┼───────────────┘
+                          ▼
+               AppGate + Action Mapper
+                          │
+               ┌──────────┴──────────┐
+               ▼                     ▼
+     AccessibilityService       AudioManager
+               │                     │
+               └──────────┬──────────┘
+                          ▼
+                     Android System
+                          │
+          ┌───────────────┼───────────────┐
+          ▼               ▼               ▼
+        TikTok         YouTube        Facebook
 ```
 
-**Nguyên tắc:** Flutter không xử lý camera frame qua MethodChannel. MethodChannel chỉ dùng để gửi command/configuration giữa Flutter và Kotlin.
+**Nguyên tắc:** UI Jetpack Compose thuần Kotlin giao tiếp trực tiếp với Foreground Service & Settings qua `StateFlow` (đã loại bỏ lớp Flutter/MethodChannel trung gian để tối ưu hiệu năng, kích thước APK và độ ổn định).
 
 ---
 
 ## 4. Cấu trúc project
 
 ```text
-hand_control/
-│
-├── lib/
-│   ├── main.dart
-│   ├── app/
-│   │   └── app.dart
-│   ├── screens/
-│   │   ├── home_screen.dart
-│   │   ├── gesture_screen.dart
-│   │   ├── settings_screen.dart
-│   │   └── permission_screen.dart
-│   ├── models/
-│   │   ├── gesture.dart
-│   │   ├── action.dart
-│   │   └── gesture_mapping.dart
-│   ├── services/
-│   │   ├── android_bridge.dart
-│   │   ├── gesture_service.dart
-│   │   └── settings_service.dart
-│   └── core/
-│       ├── constants.dart
-│       └── enums.dart
-│
-├── android/
-│   └── app/
-│       └── src/main/kotlin/
-│           └── ...
-│               ├── MainActivity.kt
-│               ├── HandControlAccessibilityService.kt
-│               └── HandControlForegroundService.kt
-│
-├── assets/
-└── pubspec.yaml
+LuotTuXa/
+└── app/src/main/
+    ├── assets/hand_landmarker.task
+    ├── res/xml/hand_control_accessibility_service.xml
+    ├── AndroidManifest.xml
+    └── java/com/khoi/handlecontrol/
+        ├── MainActivity.kt
+        ├── core/
+        │   ├── vision/HandLandmarkerHelper.kt
+        │   ├── gesture/
+        │   │   ├── Gesture.kt
+        │   │   ├── StaticGestureClassifier.kt
+        │   │   ├── GestureEngine.kt
+        │   │   └── GestureTuning.kt
+        │   ├── action/
+        │   │   ├── ActionMapper.kt
+        │   │   ├── ActionExecutor.kt
+        │   │   └── VolumeController.kt
+        │   └── app/
+        │       ├── AppGate.kt
+        │       ├── ControlSettings.kt
+        │       ├── GestureSettings.kt
+        │       └── OwnAppVisibility.kt
+        ├── service/
+        │   ├── HandControlAccessibilityService.kt
+        │   └── HandControlForegroundService.kt
+        └── ui/
+            ├── theme/ (Color.kt, Type.kt, Theme.kt)
+            ├── components/HandControlComponents.kt
+            ├── home/HomeScreen.kt
+            ├── gestures/GesturesScreen.kt
+            ├── settings/SettingsScreen.kt
+            └── guide/GuideCalibrationScreen.kt
 ```
 
 ---
@@ -457,58 +462,28 @@ VOLUME_DOWN
 
 ---
 
-# 16. Phase 4 — Flutter Integration
+# 16. Phase 4 — Jetpack Compose UI (Material Design 3) — *đã bỏ Flutter*
 
-Flutter:
+Quyết định kỹ thuật: giữ toàn bộ ứng dụng thuần **Kotlin + Jetpack Compose (Material Design 3)** thay vì tích hợp Flutter, giúp loại bỏ overhead MethodChannel, giảm dung lượng APK và tận dụng trực tiếp `StateFlow` từ `HandControlForegroundService`, `HandControlAccessibilityService` và `ControlSettings`.
 
-```text
-Home
-Settings
-Gesture Mapping
-Status
-Permission guidance
-Local configuration
-```
-
-Kotlin:
-
-```text
-Camera
-AI
-Gesture Engine
-Foreground Service
-Accessibility
-Audio
-```
+4 màn hình chính:
+- **Trang chủ (`HomeScreen`)**: Hero Bật/Tắt, Chế độ Test trực tiếp, 3 thẻ trạng thái (Camera, AI Offline, Trợ năng), Ứng dụng được phép.
+- **Cử chỉ (`GesturesScreen`)**: 9 cử chỉ giữ yên chia 3 nhóm (Điều hướng, Tương tác, Âm lượng), đổi hành động, bật/tắt từng cử chỉ, banner 100% Offline.
+- **Cài đặt (`SettingsScreen`)**: Độ nhạy 3 mức (`Thấp / Vừa / Cao`), Tiết kiệm pin (`5 / 10 / 15 phút / Không`), Quyền & Hướng dẫn chống tắt nền OEM, Khôi phục cài đặt gốc.
+- **Hướng dẫn & Hiệu chuẩn (`GuideCalibrationScreen`)**: Chế độ Test trực tiếp + hình bàn tay 21 khớp + thanh giữ + hướng dẫn 3 bước ngắn gọn.
 
 ---
 
-# 17. MethodChannel
+# 17. Giao tiếp UI ↔ Android Core (StateFlow thay cho MethodChannel)
 
-Commands:
+Không còn cần `MethodChannel`. Compose UI đọc trạng thái trực tiếp qua `StateFlow`:
+- `HandControlForegroundService.status` (`ControlStatus`)
+- `HandControlAccessibilityService.isConnected` & `foregroundPackage`
+- `ControlSettings.filterEnabled`, `allowedApps`, `gestureSettings`, `autoStopMinutes`
 
-```text
-startControl
-stopControl
-nextVideo
-previousVideo
-playPause
-volumeUp
-volumeDown
-swipeUp
-swipeDown
-swipeLeft
-swipeRight
-back
-```
-
-Flutter:
-
-```dart
-await channel.invokeMethod('volumeUp');
-```
-
-Kotlin xử lý command tương ứng.
+Điều khiển trực tiếp qua các hàm Kotlin:
+- `HandControlForegroundService.start(context)` / `stop(context)`
+- `ControlSettings.setAction(...)`, `setGestureEnabled(...)`, `setSensitivity(...)`, `setAutoStopMinutes(...)`, `setAppAllowed(...)`
 
 ---
 
@@ -736,23 +711,23 @@ Phải giải thích rõ việc sử dụng camera và quyền Accessibility.
 # 25. MVP Scope
 
 ```text
-Flutter
-+
-Kotlin Android Core
+Kotlin + Jetpack Compose (Material Design 3)
 +
 CameraX
 +
-MediaPipe
+MediaPipe (100% On-device, Offline)
 +
-5 Gestures
+9 Cử chỉ giữ yên (có thể đổi mapping)
++
+AppGate (Lọc ứng dụng + Chế độ Test + Tắt khi khóa máy)
 +
 AccessibilityService
 +
 AudioManager
 +
-Foreground Service
+Foreground Service (Adaptive FPS + Auto-Stop)
 +
-Local Settings
+Local Settings (SharedPreferences)
 ```
 
 Không cần:
@@ -839,9 +814,9 @@ Accessibility + Audio
 
 ```text
 PHASE 4
-Flutter
+Jetpack Compose UI (Material Design 3)
         ↓
-UI + Settings + Mapping
+Home + Gestures + Settings + Guide + Prominent Disclosure
 ```
 
 ```text
@@ -923,8 +898,8 @@ Flutter UI
 # 29. Nguyên tắc
 
 1. Kiểm chứng rủi ro trước khi làm UI.
-2. Flutter/Dart là app layer.
-3. Kotlin là Android system/core layer.
+2. Jetpack Compose (Material Design 3) là UI layer.
+3. Kotlin Core là Android system/AI layer (không dùng Flutter).
 4. AI ưu tiên chạy local.
 5. Không cần tài khoản.
 6. Không cần backend.
