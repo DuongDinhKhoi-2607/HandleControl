@@ -44,8 +44,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.khoi.handlecontrol.core.action.ActionMapper
+import com.khoi.handlecontrol.core.action.ControlAction
 import com.khoi.handlecontrol.core.app.AppGate
+import com.khoi.handlecontrol.core.app.ControlSettings
+import com.khoi.handlecontrol.core.gesture.Gesture
 import com.khoi.handlecontrol.service.HandControlAccessibilityService
 import com.khoi.handlecontrol.service.HandControlForegroundService
 
@@ -59,6 +61,7 @@ fun ControlScreen(modifier: Modifier = Modifier) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val status by HandControlForegroundService.status.collectAsState()
     val accessibilityOn by HandControlAccessibilityService.isConnected.collectAsState()
+    val gestureSettings by ControlSettings.gestureSettings.collectAsState()
 
     var hasCamera by remember { mutableStateOf(isGranted(context, Manifest.permission.CAMERA)) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -152,7 +155,11 @@ fun ControlScreen(modifier: Modifier = Modifier) {
         if (status.running) {
             StatusCard {
                 Text("Live", fontWeight = FontWeight.SemiBold)
-                Text("Hand: ${if (status.handDetected) "YES" else "NO"} | FPS: ${status.fps}", fontSize = 13.sp)
+                Text(
+                    "Hand: ${if (status.handDetected) "YES" else "NO"} | FPS: ${status.fps}" +
+                        if (status.lowPower) " (tiết kiệm pin)" else "",
+                    fontSize = 13.sp
+                )
                 Text("State: ${status.engineState} | Pose: ${status.pose?.label ?: "-"}", fontSize = 13.sp)
                 LinearProgressIndicator(
                     progress = { status.holdProgress },
@@ -169,7 +176,14 @@ fun ControlScreen(modifier: Modifier = Modifier) {
 
         StatusCard {
             Text("Gesture Mapping", fontWeight = FontWeight.SemiBold)
-            ActionMapper.DEFAULT_MAPPING.forEach { (gesture, action) ->
+            Text("Đổi ở tab Cài đặt. Độ nhạy: ${gestureSettings.sensitivity.label}", fontSize = 12.sp, color = Color.DarkGray)
+            val activeMapping = Gesture.entries
+                .filter { it in gestureSettings.enabled }
+                .map { it to (gestureSettings.mapping[it] ?: ControlAction.NONE) }
+            if (activeMapping.isEmpty()) {
+                Text("Chưa bật cử chỉ nào.", fontSize = 13.sp, color = Color(0xFFB71C1C))
+            }
+            activeMapping.forEach { (gesture, action) ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(gesture.label, fontSize = 13.sp)
                     Text("→ ${action.label}", fontSize = 13.sp)
@@ -177,7 +191,7 @@ fun ControlScreen(modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Mọi cử chỉ đều giữ yên ~0.5 giây, để cả bàn tay nằm trong khung hình. Giơ ngón trỏ + ngón giữa lên = video tiếp, chỉ xuống = video trước. Chỉ ngón trỏ sang trái / phải và giơ ngón cái lên (hình chữ L) = lướt sang trái / phải. Chỉ 1 ngón trỏ lên / xuống = âm lượng. Nắm 4 ngón, giơ ngón cái lên (Like) để chạm 2 lần, chỉ thẳng ngón cái sang trái giữ ~1 giây để Quay lại (Back). Nắm tay giữ ~0.8 giây để Play / Pause. Xòe tay không làm gì. Mỗi hành động cách nhau ít nhất 1 giây.",
+                "Hướng dẫn theo cài đặt mặc định (độ nhạy Vừa). Mọi cử chỉ đều giữ yên ~0.5 giây, để cả bàn tay nằm trong khung hình. Giơ ngón trỏ + ngón giữa lên = video tiếp, chỉ xuống = video trước. Chỉ ngón trỏ sang trái / phải và giơ ngón cái lên (hình chữ L) = lướt sang trái / phải. Chỉ 1 ngón trỏ lên / xuống = âm lượng. Nắm 4 ngón, giơ ngón cái lên (Like) để chạm 2 lần, chỉ thẳng ngón cái sang trái giữ ~1 giây để Quay lại (Back). Nắm tay giữ ~0.8 giây để Play / Pause. Xòe tay không làm gì. Mỗi hành động cách nhau ít nhất 1 giây.",
                 fontSize = 12.sp,
                 color = Color.DarkGray
             )

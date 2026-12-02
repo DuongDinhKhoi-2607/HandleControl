@@ -173,9 +173,11 @@ object StaticGestureClassifier {
         if (landmarks.size < 21) return false
         for (i in PALM_POINTS) {
             val p = landmarks[i]
+            if (!p.x.isFinite() || !p.y.isFinite()) return false
             if (p.x < -margin || p.x > 1f + margin || p.y < -margin || p.y > 1f + margin) return false
         }
-        return palmSize(landmarks, aspect) >= minPalmSize
+        val size = palmSize(landmarks, aspect)
+        return size.isFinite() && size >= minPalmSize
     }
 
     private val PALM_POINTS = intArrayOf(0, 1, 5, 9, 13, 17)

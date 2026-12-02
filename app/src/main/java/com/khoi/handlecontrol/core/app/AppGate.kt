@@ -9,9 +9,10 @@ object AppGate {
     /**
      * [ACTIVE]: recognise and execute. [TEST]: inside Hand Control itself, recognise and show
      * the gesture but do not execute it (Back / swipes would leave or scroll this screen).
+     * [SCREEN_OFF]: screen off or locked; the camera is released.
      * Others: paused, with the reason shown in the UI and the notification.
      */
-    enum class Decision { ACTIVE, TEST, NOT_SELECTED_APP, UNKNOWN_APP }
+    enum class Decision { ACTIVE, TEST, NOT_SELECTED_APP, UNKNOWN_APP, SCREEN_OFF }
 
     /** Frames are analysed (AI runs) in these states. */
     val Decision.recognises: Boolean get() = this == Decision.ACTIVE || this == Decision.TEST
@@ -22,13 +23,17 @@ object AppGate {
      *        (Accessibility off, or no app switch seen yet).
      * @param allowedPackages apps the user selected.
      * @param ownAppVisible Hand Control's own screen is in front (known even without Accessibility).
+     * @param screenUsable screen on and unlocked. When false nothing runs: the last app still counts
+     *        as "in front" while the screen is off, and gestures must never act on the lock screen.
      */
     fun decide(
         filterEnabled: Boolean,
         foregroundPackage: String?,
         allowedPackages: Set<String>,
-        ownAppVisible: Boolean = false
+        ownAppVisible: Boolean = false,
+        screenUsable: Boolean = true
     ): Decision = when {
+        !screenUsable -> Decision.SCREEN_OFF
         ownAppVisible -> Decision.TEST
         !filterEnabled -> Decision.ACTIVE
         foregroundPackage == null -> Decision.UNKNOWN_APP

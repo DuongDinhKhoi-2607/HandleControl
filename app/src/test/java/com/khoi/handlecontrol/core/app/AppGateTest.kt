@@ -61,7 +61,23 @@ class AppGateTest {
             assertTrue(Decision.TEST.recognises)
             assertFalse(Decision.NOT_SELECTED_APP.recognises)
             assertFalse(Decision.UNKNOWN_APP.recognises)
+            assertFalse(Decision.SCREEN_OFF.recognises)
         }
+    }
+
+    @Test
+    fun screen_off_or_locked_pauses_even_in_selected_app() {
+        // TikTok stays "in front" while the screen is off: gestures must not act on the lock screen.
+        assertEquals(Decision.SCREEN_OFF, AppGate.decide(true, tiktok, allowed, screenUsable = false))
+    }
+
+    @Test
+    fun screen_off_wins_over_filter_off_and_test_mode() {
+        assertEquals(Decision.SCREEN_OFF, AppGate.decide(false, tiktok, allowed, screenUsable = false))
+        assertEquals(
+            Decision.SCREEN_OFF,
+            AppGate.decide(true, null, allowed, ownAppVisible = true, screenUsable = false)
+        )
     }
 
     @Test

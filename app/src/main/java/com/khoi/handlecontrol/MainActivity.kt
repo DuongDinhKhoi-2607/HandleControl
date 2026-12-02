@@ -21,6 +21,7 @@ import com.khoi.handlecontrol.core.app.OwnAppVisibility
 import com.khoi.handlecontrol.spike.AccessibilitySpikeScreen
 import com.khoi.handlecontrol.spike.CameraPreviewScreen
 import com.khoi.handlecontrol.ui.control.ControlScreen
+import com.khoi.handlecontrol.ui.settings.GestureSettingsScreen
 import com.khoi.handlecontrol.ui.theme.HandleControlTheme
 
 class MainActivity : ComponentActivity() {
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HandleControlTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                val tabs = listOf("Điều khiển", "Camera + AI", "Accessibility")
+                val tabs = listOf("Điều khiển", "Cài đặt", "Camera + AI", "Accessibility")
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(
@@ -62,8 +63,9 @@ class MainActivity : ComponentActivity() {
 
                         when (selectedTab) {
                             0 -> ControlScreen(modifier = Modifier.fillMaxSize())
-                            1 -> CameraPreviewScreen(modifier = Modifier.fillMaxSize())
-                            2 -> AccessibilitySpikeScreen(modifier = Modifier.fillMaxSize())
+                            1 -> GestureSettingsScreen(modifier = Modifier.fillMaxSize())
+                            2 -> CameraPreviewScreen(modifier = Modifier.fillMaxSize())
+                            3 -> AccessibilitySpikeScreen(modifier = Modifier.fillMaxSize())
                         }
                     }
                 }
