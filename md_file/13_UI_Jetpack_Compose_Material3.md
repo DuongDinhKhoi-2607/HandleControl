@@ -71,3 +71,15 @@
 - **Kết quả:** **`BUILD SUCCESSFUL in 52s`** — toàn bộ **87/87 unit tests PASS** (bao gồm `SecurityInvariantsTest`), APK mới đã đóng gói xong tại `app/build/outputs/apk/debug/app-debug.apk`.
 - *(Ghi chú nhỏ: còn 3 compiler warning gợi ý chuyển `HelpOutline`, `VolumeUp`, `VolumeDown` sang `Icons.AutoMirrored.Rounded.*` — không ảnh hưởng hoạt động.)*
 
+---
+
+## 5. Cập nhật 2026-12-04: Thiết kế & Gắn App Icon (Avatar ứng dụng) theo ảnh artwork chính thức
+
+Đã xuất và tích hợp bộ **App Icon & Logo TopBar** từ ảnh artwork **HAND CONTROL** (đã bo cắt bỏ viền đen 4 góc và căn gọn trong safe zone 70% để không bị launcher Android cắt chữ hay 4 nút chức năng):
+- **`app/src/main/res/drawable-nodpi/ic_launcher_art_foreground.png`** (`432×432` ARGB): layer foreground cho Adaptive Icon.
+- **`app/src/main/res/drawable/ic_launcher_background.xml`**: nền gradient xanh navy sâu `#030D26 → #05173D → #020B21` tiệp màu với viền ảnh artwork.
+- **`app/src/main/res/mipmap-anydpi/ic_launcher.xml` & `ic_launcher_round.xml`**: trỏ `<foreground>` sang `ic_launcher_art_foreground` và giữ `<monochrome>` cho **Android 13+ Material You Themed Icons**.
+- **`app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` & `ic_launcher_round.png`**: thay toàn bộ `.webp` robot Android cũ bằng PNG sắc nét từ artwork mới.
+- **`app/src/main/res/drawable-nodpi/ic_app_logo.png`** (`256×256` ARGB) + **`ui/components/HandControlComponents.kt`**: đồng bộ logo góc trên trái `HandControlTopBar` với avatar mới và dọn sạch 3 cảnh báo `Icons.AutoMirrored.Rounded.*`.
+- **Kiểm tra:** `.\gradlew.bat :app:assembleDebug` -> **`BUILD SUCCESSFUL in 21s`**.
+

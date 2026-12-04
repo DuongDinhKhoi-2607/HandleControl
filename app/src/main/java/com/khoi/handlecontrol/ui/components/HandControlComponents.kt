@@ -31,8 +31,13 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.BackHand
-import androidx.compose.material.icons.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.PanToolAlt
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.khoi.handlecontrol.R
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SportsMma
 import androidx.compose.material.icons.rounded.SwipeDown
@@ -40,8 +45,6 @@ import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.SwipeRight
 import androidx.compose.material.icons.rounded.SwipeUp
 import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material.icons.rounded.VolumeDown
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -86,20 +89,14 @@ fun HandControlTopBar(
         ),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+                Image(
+                    painter = painterResource(id = R.drawable.ic_app_logo),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.BackHand,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                )
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
@@ -127,7 +124,7 @@ fun HandControlTopBar(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.HelpOutline,
+                    imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
                     contentDescription = "Hướng dẫn và hiệu chuẩn"
                 )
             }
@@ -454,8 +451,8 @@ fun gestureVectorIcon(gesture: Gesture): ImageVector = when (gesture) {
     Gesture.THUMB_LEFT -> Icons.AutoMirrored.Rounded.Undo
     Gesture.THUMB_UP -> Icons.Rounded.ThumbUp
     Gesture.FIST -> Icons.Rounded.SportsMma
-    Gesture.POINT_UP -> Icons.Rounded.VolumeUp
-    Gesture.POINT_DOWN -> Icons.Rounded.VolumeDown
+    Gesture.POINT_UP -> Icons.AutoMirrored.Rounded.VolumeUp
+    Gesture.POINT_DOWN -> Icons.AutoMirrored.Rounded.VolumeDown
     Gesture.SWIPE_UP -> Icons.Rounded.SwipeUp
     Gesture.SWIPE_DOWN -> Icons.Rounded.SwipeDown
     Gesture.SWIPE_LEFT -> Icons.Rounded.SwipeLeft
