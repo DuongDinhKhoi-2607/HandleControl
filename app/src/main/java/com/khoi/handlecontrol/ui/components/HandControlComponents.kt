@@ -186,8 +186,8 @@ fun SectionCard(
 fun StatusDotLabel(
     text: String,
     dotColor: Color,
-    textColor: Color = dotColor,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textColor: Color = dotColor
 ) {
     Row(
         modifier = modifier,
